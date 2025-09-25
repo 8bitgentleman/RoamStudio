@@ -1,5 +1,5 @@
-# Simple workflow for deploying static content to GitHub Pages
-name: Deploy static content to Pages
+# Build and deploy RoamStudio extension to GitHub Pages
+name: Build and Deploy RoamStudio Extension to Pages
 
 on:
   # Runs on pushes targeting the default branch
@@ -30,14 +30,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
-      - name: Setup Pages
-        uses: actions/configure-pages@v3
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v2
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
-          # Upload entire repository
-          path: '.'
+          node-version: '18'
+          cache: 'npm'
+      - name: Build the RoamStudio extension
+        run: chmod +x build.sh && ./build.sh
+      - name: Prepare deployment files
+        run: |
+          mkdir -p deploy
+          cp extension.js deploy/
+          if [ -f extension.css ]; then cp extension.css deploy/; fi
+          if [ -f README.md ]; then cp README.md deploy/; fi
+      - name: Setup Pages
+        uses: actions/configure-pages@v4
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: 'deploy/'
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v2
+        uses: actions/deploy-pages@v4
