@@ -11,7 +11,8 @@
       "Bash(npm run build:*)",
       "Bash(npm install)",
       "Bash(cat:*)",
-      "Bash(python:*)"
+      "Bash(python:*)",
+      "Bash(find:*)"
     ],
     "deny": [],
     "ask": []
