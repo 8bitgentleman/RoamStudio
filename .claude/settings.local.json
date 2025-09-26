@@ -12,7 +12,13 @@
       "Bash(npm install)",
       "Bash(cat:*)",
       "Bash(python:*)",
-      "Bash(find:*)"
+      "Bash(find:*)",
+      "Bash(tree:*)",
+      "Bash(mkdir:*)",
+      "Read(//Users/mtvogel/Downloads/mods/_work/Roam Research Dev Docs/**)",
+      "Bash(grep:*)",
+      "Bash(npx tsc:*)",
+      "mcp__mac-notifications__notification_send"
     ],
     "deny": [],
     "ask": []

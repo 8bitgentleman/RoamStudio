@@ -32,8 +32,9 @@ export class ThemeRegistryManager {
    * Register a theme configuration
    */
   public registerTheme(config: ThemeConfig): void {
+    const configName = config.name || 'unknown theme';
     if (!ThemeFactory.validateThemeConfig(config)) {
-      console.warn(`Invalid theme configuration for ${config.name || 'unknown theme'}`);
+      console.warn(`Invalid theme configuration for ${configName}`);
       return;
     }
 
