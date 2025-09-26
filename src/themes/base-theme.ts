@@ -3,9 +3,11 @@
  *
  * Provides common functionality for all themes including CSS loading,
  * configuration validation, and styling rule application.
+ * Enhanced with comprehensive validation and error handling for Phase 5.
  */
 
 import { ThemeConfig, CSSRegistry } from './theme-config.interface';
+import { themeValidator, ValidationResult, DEFAULT_THEME_CONFIG } from './theme-validation';
 
 /**
  * Base class for all themes with common functionality
@@ -15,29 +17,147 @@ export class BaseTheme {
   protected cssRegistry: CSSRegistry;
 
   constructor(config: ThemeConfig, cssRegistry: CSSRegistry) {
-    this.config = config;
+    // Enhanced validation with fallback support
+    const validationResult = this.enhancedValidateConfig(config);
+
+    if (!validationResult.valid) {
+      console.warn(`Theme ${config.name || config.id} failed validation, using fallback configuration`);
+      this.config = this.createFallbackConfig(config);
+    } else {
+      this.config = config;
+    }
+
     this.cssRegistry = cssRegistry;
-    this.validateConfig();
   }
 
   /**
-   * Validate theme configuration
+   * Enhanced theme configuration validation with comprehensive error handling
    */
-  private validateConfig(): void {
-    const required = ['name', 'id', 'cssFiles', 'pageLink', 'externalLink'];
+  private enhancedValidateConfig(config: ThemeConfig): ValidationResult {
+    try {
+      // Use the enhanced validation system
+      const result = themeValidator.validateTheme(config, {
+        strict: false,
+        validateMetadata: true,
+        developmentMode: process.env.NODE_ENV === 'development',
+      });
+
+      // Log validation results for debugging
+      if (!result.valid) {
+        console.error(`Theme validation failed for ${config.name || config.id}:`, {
+          errors: result.errors,
+          warnings: result.warnings,
+          severity: result.severity,
+        });
+      } else if (result.warnings.length > 0) {
+        console.warn(`Theme validation warnings for ${config.name || config.id}:`, {
+          warnings: result.warnings,
+        });
+      }
+
+      return result;
+    } catch (error) {
+      console.error(`Critical error during theme validation for ${config.name || config.id}:`, error);
+      return {
+        valid: false,
+        errors: [`Critical validation error: ${error instanceof Error ? error.message : 'Unknown error'}`],
+        warnings: [],
+        severity: 'critical',
+        metadata: {
+          themeId: config.id,
+          themeName: config.name,
+          validationTime: new Date().toISOString(),
+          category: 'critical-error',
+        },
+      };
+    }
+  }
+
+  /**
+   * Create fallback configuration by merging with default theme
+   */
+  private createFallbackConfig(originalConfig: ThemeConfig): ThemeConfig {
+    const fallbackConfig = { ...DEFAULT_THEME_CONFIG };
+
+    // Preserve valid parts of the original configuration
+    if (originalConfig.name && typeof originalConfig.name === 'string') {
+      fallbackConfig.name = `${originalConfig.name} (Fallback)`;
+    }
+
+    if (originalConfig.id && typeof originalConfig.id === 'string' && /^[a-zA-Z0-9_-]+$/.test(originalConfig.id)) {
+      fallbackConfig.id = `${originalConfig.id}-fallback`;
+    }
+
+    if (originalConfig.description) {
+      fallbackConfig.description = `Fallback for ${originalConfig.description}`;
+    }
+
+    // Try to preserve valid configuration sections
+    this.mergeValidConfigSections(originalConfig, fallbackConfig);
+
+    console.log(`Created fallback configuration for theme ${originalConfig.name || originalConfig.id}`);
+    return fallbackConfig;
+  }
+
+  /**
+   * Merge valid configuration sections from original to fallback
+   */
+  private mergeValidConfigSections(original: ThemeConfig, fallback: ThemeConfig): void {
+    const configSections = ['pageLink', 'externalLink', 'referenceLink', 'blockLink', 'tag', 'date'];
+
+    for (const section of configSections) {
+      const originalSection = original[section as keyof ThemeConfig];
+      if (originalSection && typeof originalSection === 'object') {
+        try {
+          // Validate individual section
+          const sectionResult = this.validateConfigSection(originalSection, section);
+          if (sectionResult.valid) {
+            (fallback as any)[section] = { ...originalSection };
+          }
+        } catch (error) {
+          console.warn(`Failed to merge ${section} section from original theme:`, error);
+        }
+      }
+    }
+  }
+
+  /**
+   * Validate individual configuration section
+   */
+  private validateConfigSection(section: any, sectionName: string): { valid: boolean; errors: string[] } {
+    const errors: string[] = [];
+
+    if (!section || typeof section !== 'object') {
+      errors.push(`${sectionName} must be an object`);
+      return { valid: false, errors };
+    }
+
+    // Check required fields based on section type
+    const requiredFields: { [key: string]: string[] } = {
+      pageLink: ['color', 'colorLightness', 'borderStyle'],
+      externalLink: ['color', 'colorLightness', 'style', 'weight'],
+      referenceLink: ['color', 'colorLightness', 'style', 'weight'],
+      blockLink: ['color', 'colorLightness', 'style', 'weight'],
+      tag: ['color', 'colorLightness', 'style', 'fontSize', 'background', 'backgroundLightness', 'radius', 'padding'],
+      date: ['color', 'colorLightness', 'style', 'fontSize', 'background', 'backgroundLightness', 'radius', 'padding'],
+    };
+
+    const required = requiredFields[sectionName] || [];
     for (const field of required) {
-      if (!this.config[field as keyof ThemeConfig]) {
-        throw new Error(`Theme ${this.config.name || 'unknown'} missing required field: ${field}`);
+      if (section[field] === undefined || section[field] === null) {
+        errors.push(`Missing required field ${field} in ${sectionName}`);
       }
     }
 
-    // Validate CSS files structure
-    const requiredCssFiles = ['common', 'auto', 'dark', 'light'];
-    for (const cssFile of requiredCssFiles) {
-      if (!this.config.cssFiles[cssFile as keyof typeof this.config.cssFiles]) {
-        throw new Error(`Theme ${this.config.name} missing CSS file: ${cssFile}`);
-      }
-    }
+    return { valid: errors.length === 0, errors };
+  }
+
+  /**
+   * Legacy validation method for backward compatibility
+   */
+  private validateConfig(): void {
+    // This method is now handled by enhancedValidateConfig in constructor
+    // Kept for backward compatibility but functionality moved to constructor
   }
 
   /**
@@ -141,27 +261,58 @@ export class BaseTheme {
   }
 
   /**
-   * Check if theme CSS is loaded
+   * Check if theme CSS is loaded with enhanced error handling
    */
   public isCSSLoaded(): boolean {
-    const themeKeys = [
-      `${this.config.id}-common`,
-      `${this.config.id}-auto`,
-      `${this.config.id}-dark`,
-      `${this.config.id}-light`
-    ];
+    try {
+      const themeKeys = [
+        `${this.config.id}-common`,
+        `${this.config.id}-auto`,
+        `${this.config.id}-dark`,
+        `${this.config.id}-light`
+      ];
 
-    return themeKeys.every(key =>
-      this.cssRegistry[key] && this.cssRegistry[key].length > 0
-    );
+      const loadedStatus = themeKeys.map(key => ({
+        key,
+        loaded: this.cssRegistry[key] && this.cssRegistry[key].length > 0
+      }));
+
+      const allLoaded = loadedStatus.every(status => status.loaded);
+
+      if (!allLoaded) {
+        const missingKeys = loadedStatus.filter(status => !status.loaded).map(status => status.key);
+        console.warn(`Theme ${this.config.name} missing CSS for: ${missingKeys.join(', ')}`);
+      }
+
+      return allLoaded;
+    } catch (error) {
+      console.error(`Error checking CSS loaded status for theme ${this.config.name}:`, error);
+      return false;
+    }
   }
 
   /**
-   * Get CSS for specific variant
+   * Get CSS for specific variant with error handling
    */
   public getCSS(variant: 'common' | 'auto' | 'dark' | 'light'): string {
-    const key = `${this.config.id}-${variant}`;
-    return this.cssRegistry[key] || '';
+    try {
+      const key = `${this.config.id}-${variant}`;
+      const css = this.cssRegistry[key];
+
+      if (!css) {
+        console.warn(`CSS not found for theme ${this.config.name}, variant ${variant}`);
+        return '';
+      }
+
+      if (css.length === 0) {
+        console.warn(`Empty CSS content for theme ${this.config.name}, variant ${variant}`);
+      }
+
+      return css;
+    } catch (error) {
+      console.error(`Error retrieving CSS for theme ${this.config.name}, variant ${variant}:`, error);
+      return '';
+    }
   }
 
   /**
@@ -190,26 +341,80 @@ export class BaseTheme {
  */
 export class ThemeFactory {
   /**
-   * Create a theme instance from configuration
+   * Create a theme instance from configuration (legacy method)
+   * @deprecated Use createThemeWithValidation for enhanced error handling
    */
   public static createTheme(config: ThemeConfig, cssRegistry: CSSRegistry): BaseTheme {
     return new BaseTheme(config, cssRegistry);
   }
 
   /**
-   * Validate theme configuration before creation
+   * Enhanced theme configuration validation with comprehensive error handling
    */
   public static validateThemeConfig(config: Partial<ThemeConfig>): config is ThemeConfig {
     try {
-      const required = ['name', 'id', 'cssFiles', 'pageLink', 'externalLink'];
-      for (const field of required) {
-        if (!config[field as keyof ThemeConfig]) {
-          return false;
-        }
-      }
-      return true;
-    } catch {
+      // Use the enhanced validation system
+      const result = themeValidator.validateTheme(config, {
+        strict: false,
+        skipFileSystem: true,
+      });
+
+      return result.valid;
+    } catch (error) {
+      console.error('Critical error during theme validation:', error);
       return false;
+    }
+  }
+
+  /**
+   * Enhanced theme creation with validation and fallback
+   */
+  public static createThemeWithValidation(
+    config: Partial<ThemeConfig>,
+    cssRegistry: CSSRegistry
+  ): { theme: BaseTheme; warnings: string[] } {
+    const warnings: string[] = [];
+
+    try {
+      // Validate configuration
+      const validationResult = themeValidator.validateTheme(config, {
+        strict: false,
+        validateMetadata: true,
+        developmentMode: process.env.NODE_ENV === 'development',
+      });
+
+      if (!validationResult.valid) {
+        warnings.push(`Theme validation failed: ${validationResult.errors.join(', ')}`);
+        warnings.push('Using fallback configuration');
+
+        // Create fallback theme
+        const fallbackConfig = { ...DEFAULT_THEME_CONFIG };
+        if (config.name) fallbackConfig.name = `${config.name} (Fallback)`;
+        if (config.id) fallbackConfig.id = `${config.id}-fallback`;
+
+        return {
+          theme: new BaseTheme(fallbackConfig, cssRegistry),
+          warnings
+        };
+      }
+
+      // Add validation warnings
+      warnings.push(...validationResult.warnings);
+
+      return {
+        theme: new BaseTheme(config as ThemeConfig, cssRegistry),
+        warnings
+      };
+    } catch (error) {
+      const errorMessage = `Critical error creating theme: ${error instanceof Error ? error.message : 'Unknown error'}`;
+      warnings.push(errorMessage);
+      console.error(errorMessage, error);
+
+      // Return default fallback theme
+      return {
+        theme: new BaseTheme(DEFAULT_THEME_CONFIG, cssRegistry),
+        warnings
+      };
     }
   }
 }

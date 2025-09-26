@@ -1,3 +1,5 @@
+const ThemeDiscoveryPlugin = require('./scripts/theme-discovery-plugin');
+
 module.exports = {
   entry: "./src/index.ts",
   module: {
@@ -32,4 +34,9 @@ module.exports = {
   performance: {
     hints: false,
   },
+  plugins: [
+    new ThemeDiscoveryPlugin({
+      verbose: process.env.NODE_ENV === 'development'
+    })
+  ],
 };

@@ -1,0 +1,65 @@
+/*
+ * Component-Specific Styles
+ *
+ * This file provides styling for common UI components.
+ * Use consistent naming conventions and leverage CSS variables.
+ */
+
+/* Button Styles */
+.btn {
+  display: inline-block;
+  padding: var(--spacing-small) var(--spacing-medium);
+  border-radius: 4px;
+  border: none;
+  cursor: pointer;
+  transition: all var(--transition-speed);
+}
+
+.btn-primary {
+  background-color: var(--color-primary);
+  color: white;
+}
+
+.btn-secondary {
+  background-color: var(--color-secondary);
+  color: white;
+}
+
+.btn:hover {
+  opacity: 0.9;
+  transform: translateY(-2px);
+}
+
+/* Card Styles */
+.card {
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  padding: var(--spacing-medium);
+  margin-bottom: var(--spacing-medium);
+}
+
+.dark-mode .card {
+  background-color: #1e1e1e;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* Form Elements */
+.form-input {
+  width: 100%;
+  padding: var(--spacing-small);
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: var(--font-size-base);
+}
+
+.form-input:focus {
+  border-color: var(--color-primary);
+}
+
+/* Responsive Typography */
+@media screen and (max-width: 768px) {
+  :root {
+    --font-size-base: 14px;
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "version": "1.0.0",
+  "generatedAt": "2025-09-26T17:15:47.754Z",
+  "themeCount": 6,
+  "themes": [
+    {
+      "name": "apple",
+      "configPath": "./apple/config",
+      "importName": "appleConfig",
+      "validated": true
+    },
+    {
+      "name": "bear",
+      "configPath": "./bear/config",
+      "importName": "bearConfig",
+      "validated": true
+    },
+    {
+      "name": "craft",
+      "configPath": "./craft/config",
+      "importName": "craftConfig",
+      "validated": true
+    },
+    {
+      "name": "lesswrong",
+      "configPath": "./lesswrong/config",
+      "importName": "lesswrongConfig",
+      "validated": true
+    },
+    {
+      "name": "quattro",
+      "configPath": "./quattro/config",
+      "importName": "quattroConfig",
+      "validated": true
+    },
+    {
+      "name": "things",
+      "configPath": "./things/config",
+      "importName": "thingsConfig",
+      "validated": true
+    }
+  ]
+}

@@ -12,6 +12,7 @@
 
 import { SettingsManager } from './settings-manager';
 import { themeRegistry } from '../themes/theme-registry';
+import { themeValidator } from '../themes/theme-validation';
 
 export class CSSManager {
   private css: { [key: string]: string } = {};
@@ -57,49 +58,153 @@ export class CSSManager {
   }
 
   /**
-   * Main theme change function - injects CSS into DOM
+   * Main theme change function - injects CSS into DOM with enhanced error handling
    * Extracted from index.ts line 220
    */
   public changeTheme(): void {
-    const currentTheme = this.settingsManager.getSetting("css-theme");
-    const currentAppearance = this.settingsManager.getSetting("css-appearance");
-    console.log("Changing theme to: " + currentTheme);
-    console.log("Changing appearance to: " + currentAppearance);
+    try {
+      const currentTheme = this.settingsManager.getSetting("css-theme");
+      const currentAppearance = this.settingsManager.getSetting("css-appearance");
+      console.log("Changing theme to: " + currentTheme);
+      console.log("Changing appearance to: " + currentAppearance);
 
-    const head = document.getElementsByTagName("head")[0];
-    const style = document.createElement("style");
-
-    // Remove existing theme style
-    const existingTheme = document.getElementById("roamstudio-css-theme");
-    if (existingTheme) {
-      existingTheme.remove();
-    }
-
-    if (currentTheme.toLowerCase() !== "default") {
-      // Ensure system CSS is loaded
-      if (document.getElementById("roamstudio-css-system") == null) {
-        const systemStyle = document.createElement("style");
-        systemStyle.id = "roamstudio-css-system";
-        systemStyle.textContent = this.css["system"];
-        head.appendChild(systemStyle);
+      // Validate theme before applying
+      const isThemeSafe = this.validateThemeBeforeApply(currentTheme);
+      if (!isThemeSafe) {
+        console.warn(`Theme ${currentTheme} failed safety check, falling back to default`);
+        this.applyDefaultTheme();
+        return;
       }
 
-      // Apply theme-specific CSS
-      style.id = "roamstudio-css-theme";
-      style.textContent =
-        this.css[currentTheme.toLowerCase() + "-common"] +
-        this.css[
-          currentTheme.toLowerCase() +
-          "-" +
-          currentAppearance.toLowerCase()
-        ];
-      head.appendChild(style);
-    } else {
-      // Remove system CSS for default theme
+      const head = document.getElementsByTagName("head")[0];
+      const style = document.createElement("style");
+
+      // Remove existing theme style
+      const existingTheme = document.getElementById("roamstudio-css-theme");
+      if (existingTheme) {
+        existingTheme.remove();
+      }
+
+      if (currentTheme.toLowerCase() !== "default") {
+        // Ensure system CSS is loaded
+        if (document.getElementById("roamstudio-css-system") == null) {
+          const systemStyle = document.createElement("style");
+          systemStyle.id = "roamstudio-css-system";
+          systemStyle.textContent = this.css["system"];
+          head.appendChild(systemStyle);
+        }
+
+        // Apply theme-specific CSS with error handling
+        const themeCSS = this.getThemeCSSWithFallback(currentTheme, currentAppearance);
+        if (themeCSS) {
+          style.id = "roamstudio-css-theme";
+          style.textContent = themeCSS;
+          head.appendChild(style);
+        } else {
+          console.error(`Failed to load CSS for theme ${currentTheme}, falling back to default`);
+          this.applyDefaultTheme();
+        }
+      } else {
+        // Remove system CSS for default theme
+        const systemStyle = document.getElementById("roamstudio-css-system");
+        if (systemStyle) {
+          systemStyle.remove();
+        }
+      }
+    } catch (error) {
+      console.error('Critical error during theme change:', error);
+      this.applyDefaultTheme();
+    }
+  }
+
+  /**
+   * Validate theme before applying to DOM
+   */
+  private validateThemeBeforeApply(themeId: string): boolean {
+    try {
+      if (themeId.toLowerCase() === 'default') {
+        return true;
+      }
+
+      // Check if theme exists in registry
+      if (!themeRegistry.hasTheme(themeId)) {
+        console.warn(`Theme ${themeId} not found in registry`);
+        return false;
+      }
+
+      // Check if theme has validation errors
+      if (themeRegistry.hasValidationErrors(themeId)) {
+        const validationResult = themeRegistry.getThemeValidationResult(themeId);
+        if (validationResult && validationResult.severity === 'critical') {
+          console.error(`Theme ${themeId} has critical validation errors`);
+          return false;
+        }
+      }
+
+      // Check if CSS is available
+      const commonCSS = this.css[`${themeId.toLowerCase()}-common`];
+      if (!commonCSS || commonCSS.length === 0) {
+        console.warn(`Theme ${themeId} missing common CSS`);
+        return false;
+      }
+
+      return true;
+    } catch (error) {
+      console.error(`Error validating theme ${themeId}:`, error);
+      return false;
+    }
+  }
+
+  /**
+   * Get theme CSS with fallback handling
+   */
+  private getThemeCSSWithFallback(themeId: string, appearance: string): string | null {
+    try {
+      const commonKey = `${themeId.toLowerCase()}-common`;
+      const appearanceKey = `${themeId.toLowerCase()}-${appearance.toLowerCase()}`;
+
+      const commonCSS = this.css[commonKey];
+      const appearanceCSS = this.css[appearanceKey];
+
+      if (!commonCSS) {
+        console.error(`Missing common CSS for theme ${themeId}`);
+        return null;
+      }
+
+      if (!appearanceCSS) {
+        console.warn(`Missing ${appearance} CSS for theme ${themeId}, using common only`);
+        return commonCSS;
+      }
+
+      return commonCSS + appearanceCSS;
+    } catch (error) {
+      console.error(`Error getting CSS for theme ${themeId}:`, error);
+      return null;
+    }
+  }
+
+  /**
+   * Apply default theme as fallback
+   */
+  private applyDefaultTheme(): void {
+    try {
+      // Update settings to default
+      this.settingsManager.setSetting("css-theme", "default");
+
+      // Remove all theme-related styles
+      const themeStyle = document.getElementById("roamstudio-css-theme");
       const systemStyle = document.getElementById("roamstudio-css-system");
+
+      if (themeStyle) {
+        themeStyle.remove();
+      }
       if (systemStyle) {
         systemStyle.remove();
       }
+
+      console.log('Applied default theme as fallback');
+    } catch (error) {
+      console.error('Critical error applying default theme fallback:', error);
     }
   }
 
@@ -172,134 +277,268 @@ export class CSSManager {
   }
 
   /**
-   * Load system CSS (core styles)
+   * Load system CSS (core styles) with validation
    * Extracted from index.ts line 1783
    */
   public loadSystem(): void {
-    console.log("Loading Roam Studio");
+    try {
+      console.log("Loading Roam Studio");
 
-    const existingSystem = document.getElementById("roamstudio-css-system");
-    if (existingSystem) {
-      existingSystem.remove();
-    }
+      const existingSystem = document.getElementById("roamstudio-css-system");
+      if (existingSystem) {
+        existingSystem.remove();
+      }
 
-    const currentTheme = this.settingsManager.getSetting("css-theme");
-    if (currentTheme.toLowerCase() !== "default") {
-      const head = document.getElementsByTagName("head")[0];
-      const style = document.createElement("style");
-      style.id = "roamstudio-css-system";
-      style.textContent = this.css["system"];
-      head.appendChild(style);
+      const currentTheme = this.settingsManager.getSetting("css-theme");
+      if (currentTheme.toLowerCase() !== "default") {
+        const systemCSS = this.css["system"];
+        if (!systemCSS) {
+          console.error('System CSS not found - this may cause display issues');
+          return;
+        }
+
+        const head = document.getElementsByTagName("head")[0];
+        const style = document.createElement("style");
+        style.id = "roamstudio-css-system";
+        style.textContent = systemCSS;
+        head.appendChild(style);
+      }
+    } catch (error) {
+      console.error('Error loading system CSS:', error);
     }
   }
 
   /**
-   * Load fixes CSS
+   * Load fixes CSS with validation
    * Extracted from index.ts line 1799
    */
   public loadFixes(): void {
-    console.log("Loading Roam Studio Fixes");
+    try {
+      console.log("Loading Roam Studio Fixes");
 
-    const existingFixes = document.getElementById("roamstudio-css-system-fixes");
-    if (existingFixes) {
-      existingFixes.remove();
-    }
+      const existingFixes = document.getElementById("roamstudio-css-system-fixes");
+      if (existingFixes) {
+        existingFixes.remove();
+      }
 
-    const currentTheme = this.settingsManager.getSetting("css-theme");
-    if (currentTheme.toLowerCase() !== "default") {
-      const head = document.getElementsByTagName("head")[0];
-      const style = document.createElement("style");
-      style.id = "roamstudio-css-system-fixes";
-      style.textContent = this.css["fixes"];
-      head.appendChild(style);
+      const currentTheme = this.settingsManager.getSetting("css-theme");
+      if (currentTheme.toLowerCase() !== "default") {
+        const fixesCSS = this.css["fixes"];
+        if (!fixesCSS) {
+          console.warn('Fixes CSS not found - some display issues may occur');
+          return;
+        }
+
+        const head = document.getElementsByTagName("head")[0];
+        const style = document.createElement("style");
+        style.id = "roamstudio-css-system-fixes";
+        style.textContent = fixesCSS;
+        head.appendChild(style);
+      }
+    } catch (error) {
+      console.error('Error loading fixes CSS:', error);
     }
   }
 
   /**
-   * Load fonts CSS
+   * Load fonts CSS with validation
    * Extracted from index.ts line 1815
    */
   public loadFonts(): void {
-    console.log("Loading Roam Studio Fonts");
+    try {
+      console.log("Loading Roam Studio Fonts");
 
-    const existingFonts = document.getElementById("roamstudio-css-system-fonts");
-    if (existingFonts) {
-      existingFonts.remove();
-    }
-
-    const head = document.getElementsByTagName("head")[0];
-    const style = document.createElement("style");
-    style.id = "roamstudio-css-system-fonts";
-    style.textContent = this.css["fonts"];
-    head.appendChild(style);
-  }
-
-  /**
-   * Load colors CSS
-   * Extracted from index.ts line 1829
-   */
-  public loadColors(): void {
-    console.log("Loading Roam Studio Colors");
-
-    const existingColors = document.getElementById("roamstudio-css-system-colors");
-    if (existingColors) {
-      existingColors.remove();
-    }
-
-    const head = document.getElementsByTagName("head")[0];
-    const style = document.createElement("style");
-    style.id = "roamstudio-css-system-colors";
-    style.textContent = this.css["colors"];
-    head.appendChild(style);
-  }
-
-  /**
-   * Handle module CSS loading/unloading
-   * Extracted from index.ts line 1843
-   */
-  public changeModule(moduleName: string): void {
-    console.log("Module called: " + moduleName);
-    const moduleEnabled = this.settingsManager.getModule(moduleName as any);
-    console.log("Module status: " + moduleEnabled);
-
-    const existingModule = document.getElementById("roamstudio-" + moduleName);
-
-    if (!moduleEnabled) {
-      // Remove module if disabled
-      if (existingModule) {
-        existingModule.remove();
+      const existingFonts = document.getElementById("roamstudio-css-system-fonts");
+      if (existingFonts) {
+        existingFonts.remove();
       }
-    } else {
-      // Add or update module if enabled
-      if (existingModule) {
-        existingModule.remove();
+
+      const fontsCSS = this.css["fonts"];
+      if (!fontsCSS) {
+        console.warn('Fonts CSS not found - default fonts will be used');
+        return;
       }
 
       const head = document.getElementsByTagName("head")[0];
       const style = document.createElement("style");
-      style.id = "roamstudio-" + moduleName;
-      style.textContent = this.css[moduleName];
+      style.id = "roamstudio-css-system-fonts";
+      style.textContent = fontsCSS;
       head.appendChild(style);
+    } catch (error) {
+      console.error('Error loading fonts CSS:', error);
     }
   }
 
   /**
-   * Initialize all CSS systems - call this on load
+   * Load colors CSS with validation
+   * Extracted from index.ts line 1829
    */
-  public initialize(): void {
-    console.log("Initializing CSS Themes");
-    this.initCSSThemes();
-    this.loadSystem();
-    this.loadFixes();
-    this.loadFonts();
-    this.loadColors();
+  public loadColors(): void {
+    try {
+      console.log("Loading Roam Studio Colors");
+
+      const existingColors = document.getElementById("roamstudio-css-system-colors");
+      if (existingColors) {
+        existingColors.remove();
+      }
+
+      const colorsCSS = this.css["colors"];
+      if (!colorsCSS) {
+        console.warn('Colors CSS not found - default colors will be used');
+        return;
+      }
+
+      const head = document.getElementsByTagName("head")[0];
+      const style = document.createElement("style");
+      style.id = "roamstudio-css-system-colors";
+      style.textContent = colorsCSS;
+      head.appendChild(style);
+    } catch (error) {
+      console.error('Error loading colors CSS:', error);
+    }
   }
 
   /**
-   * Get CSS content for a specific key (useful for debugging)
+   * Handle module CSS loading/unloading with error handling
+   * Extracted from index.ts line 1843
+   */
+  public changeModule(moduleName: string): void {
+    try {
+      console.log("Module called: " + moduleName);
+      const moduleEnabled = this.settingsManager.getModule(moduleName as any);
+      console.log("Module status: " + moduleEnabled);
+
+      const existingModule = document.getElementById("roamstudio-" + moduleName);
+
+      if (!moduleEnabled) {
+        // Remove module if disabled
+        if (existingModule) {
+          existingModule.remove();
+        }
+      } else {
+        // Validate module CSS exists
+        const moduleCSS = this.css[moduleName];
+        if (!moduleCSS) {
+          console.warn(`Module CSS not found for: ${moduleName}`);
+          return;
+        }
+
+        // Add or update module if enabled
+        if (existingModule) {
+          existingModule.remove();
+        }
+
+        const head = document.getElementsByTagName("head")[0];
+        const style = document.createElement("style");
+        style.id = "roamstudio-" + moduleName;
+        style.textContent = moduleCSS;
+        head.appendChild(style);
+      }
+    } catch (error) {
+      console.error(`Error handling module ${moduleName}:`, error);
+    }
+  }
+
+  /**
+   * Initialize all CSS systems with validation - call this on load
+   */
+  public initialize(): void {
+    console.log("Initializing CSS Themes with validation");
+
+    try {
+      // Initialize CSS themes first
+      this.initCSSThemes();
+
+      // Validate theme registry status
+      const debugInfo = themeRegistry.getThemesDebugInfo();
+      console.log('Theme registry validation summary:', debugInfo.validationSummary);
+
+      // Check for critical validation issues
+      if (debugInfo.validationSummary.criticalErrors > 0) {
+        console.warn(`Found ${debugInfo.validationSummary.criticalErrors} themes with critical errors`);
+        const themesWithIssues = themeRegistry.getThemesWithIssues();
+        console.warn('Themes with issues:', themesWithIssues.filter(t => t.validationResult.severity === 'critical'));
+      }
+
+      // Load CSS components
+      this.loadSystem();
+      this.loadFixes();
+      this.loadFonts();
+      this.loadColors();
+
+      console.log('CSS Manager initialization complete with validation');
+    } catch (error) {
+      console.error('Critical error during CSS Manager initialization:', error);
+      // Continue with basic initialization
+      this.loadSystem();
+      this.loadFixes();
+      this.loadFonts();
+      this.loadColors();
+    }
+  }
+
+  /**
+   * Get CSS content for a specific key with validation (useful for debugging)
    */
   public getCSSContent(key: string): string {
-    return this.css[key] || '';
+    try {
+      const content = this.css[key];
+      if (!content) {
+        console.warn(`CSS content not found for key: ${key}`);
+        return '';
+      }
+      return content;
+    } catch (error) {
+      console.error(`Error retrieving CSS content for key ${key}:`, error);
+      return '';
+    }
+  }
+
+  /**
+   * Get theme validation status for debugging
+   */
+  public getThemeValidationStatus(): {
+    currentTheme: string;
+    isValid: boolean;
+    validationResult: any;
+    hasCSS: boolean;
+  } {
+    try {
+      const currentTheme = this.settingsManager.getSetting('css-theme');
+      const hasCSS = this.hasThemeCSS(currentTheme);
+      const validationResult = themeRegistry.getThemeValidationResult(currentTheme);
+
+      return {
+        currentTheme,
+        isValid: !themeRegistry.hasValidationErrors(currentTheme),
+        validationResult,
+        hasCSS,
+      };
+    } catch (error) {
+      console.error('Error getting theme validation status:', error);
+      return {
+        currentTheme: 'unknown',
+        isValid: false,
+        validationResult: null,
+        hasCSS: false,
+      };
+    }
+  }
+
+  /**
+   * Check if theme CSS is available
+   */
+  private hasThemeCSS(themeId: string): boolean {
+    if (themeId.toLowerCase() === 'default') {
+      return true;
+    }
+
+    const commonKey = `${themeId.toLowerCase()}-common`;
+    const autoKey = `${themeId.toLowerCase()}-auto`;
+    const darkKey = `${themeId.toLowerCase()}-dark`;
+    const lightKey = `${themeId.toLowerCase()}-light`;
+
+    return !!(this.css[commonKey] && this.css[autoKey] && this.css[darkKey] && this.css[lightKey]);
   }
 
   /**

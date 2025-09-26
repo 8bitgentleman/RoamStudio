@@ -20,7 +20,9 @@
       "Bash(npx tsc:*)",
       "mcp__mac-notifications__notification_send",
       "Bash(node:*)",
-      "Bash(ls:*)"
+      "Bash(ls:*)",
+      "Bash(npm run:*)",
+      "Bash(npm test)"
     ],
     "deny": [],
     "ask": []

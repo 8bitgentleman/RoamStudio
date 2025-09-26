@@ -7,7 +7,9 @@
     "build": "webpack",
     "watch": "webpack --watch",
     "start": "webpack --watch",
-    "add_css": "sh add_css.sh"
+    "add_css": "sh add_css.sh",
+    "discover-themes": "node scripts/discover-themes.js",
+    "prebuild": "npm run discover-themes"
   },
   "license": "MIT",
   "devDependencies": {
