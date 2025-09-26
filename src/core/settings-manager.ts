@@ -139,14 +139,14 @@ export class SettingsManager {
       const settingKey = key as keyof Settings;
       const defaultValue = this.defaultSettings[settingKey];
       (this.settings as any)[settingKey] = this.setSettingDefault(settingKey, defaultValue);
-      console.log("Setting: " + settingKey);
+      // console.log("Setting: " + settingKey);
     }
 
     // Load modules with defaults (all false)
     for (const key of Object.keys(this.defaultModules)) {
       const moduleKey = key as keyof ModulesConfig;
       this.modules[moduleKey] = this.setSettingDefault(moduleKey, false);
-      console.log("Module: " + "css-" + moduleKey);
+      // console.log("Module: " + "css-" + moduleKey);
     }
   }
 

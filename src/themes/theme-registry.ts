@@ -341,6 +341,16 @@ export class ThemeRegistryManager {
   }
 
   /**
+   * Get theme ID from display name
+   * @param displayName - The theme display name (e.g., "Things")
+   * @returns The theme ID (e.g., "things") or null if not found
+   */
+  public getThemeIdFromName(displayName: string): string | null {
+    const entry = Object.values(this.themes).find(entry => entry.config.name === displayName);
+    return entry ? entry.config.id : null;
+  }
+
+  /**
    * Check if theme exists
    */
   public hasTheme(themeId: string): boolean {

@@ -8,8 +8,6 @@ import { AppearanceManager } from "./modules/appearance-manager";
 
 // Import theme registry (auto-initializes all themes via singleton pattern)
 import { themeRegistry } from "./themes/theme-registry";
-// Import validation utilities for development and debugging
-import { ValidationUtils, devValidation } from "./themes/validation-utils";
 
 // Manager instances - initialized in onload
 let settingsManager: SettingsManager;
@@ -31,29 +29,6 @@ function onload({ extensionAPI }: OnloadArgs) {
   // Theme registry is automatically initialized when imported (singleton pattern)
   // Themes are already registered via the constructor
   console.log("Theme registry initialized with", themeRegistry.getThemeNames().length, "themes:", themeRegistry.getThemeNames());
-
-  // Perform startup validation
-  console.log("🔍 Performing startup theme validation...");
-  const validationHealth = ValidationUtils.getThemeHealthCheck();
-  console.log(`Theme system health: ${validationHealth.overall}`);
-
-  if (validationHealth.overall === 'unhealthy') {
-    console.error('⚠️ Theme system is unhealthy:', validationHealth.details);
-  } else if (validationHealth.overall === 'degraded') {
-    console.warn('⚠️ Theme system is degraded:', validationHealth.details);
-  } else {
-    console.log('✅ Theme system is healthy');
-  }
-
-  // Log validation summary
-  const systemStatus = ValidationUtils.validateCurrentSystem();
-  if (systemStatus.status !== 'healthy') {
-    console.warn(`Theme validation status: ${systemStatus.status}`);
-    console.warn('Issues found:', systemStatus.issues.length);
-    if (systemStatus.recommendations.length > 0) {
-      console.warn('Recommendations:', systemStatus.recommendations);
-    }
-  }
 
   // Initialize managers in proper dependency order
   settingsManager = new SettingsManager(extensionAPI);
@@ -86,12 +61,6 @@ function onload({ extensionAPI }: OnloadArgs) {
 
   // Create the settings panel
   uiManager.createSettingsPanel();
-
-  // Add validation utilities to global scope for development
-  if (process.env.NODE_ENV === 'development') {
-    (globalThis as any).themeValidation = devValidation;
-    console.log('🛠️ Development mode: Theme validation utilities available at globalThis.themeValidation');
-  }
 
   console.log("Roam Studio initialization complete");
 }

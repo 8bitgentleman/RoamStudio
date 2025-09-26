@@ -1,4 +1,5 @@
 const ThemeDiscoveryPlugin = require('./scripts/theme-discovery-plugin');
+const CSSInlinePlugin = require('./build/css-inline-plugin');
 
 module.exports = {
   entry: "./src/index.ts",
@@ -8,6 +9,10 @@ module.exports = {
         test: /\.tsx?$/,
         use: "ts-loader",
         exclude: /node_modules/,
+      },
+      {
+        test: /\.css$/i,
+        use: "raw-loader",
       },
     ],
   },
@@ -37,6 +42,10 @@ module.exports = {
   plugins: [
     new ThemeDiscoveryPlugin({
       verbose: process.env.NODE_ENV === 'development'
-    })
+    }),
+    // Temporarily disabled CSS inline plugin to implement proper CSS imports
+    // new CSSInlinePlugin({
+    //   minifyCSS: true
+    // })
   ],
 };

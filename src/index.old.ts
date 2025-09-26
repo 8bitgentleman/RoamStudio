@@ -1882,12 +1882,12 @@ function onload({ extensionAPI }: OnloadArgs) {
 
   for (const item in settings) {
     settings[item] = setSettingDefault(extensionAPI, item, settings[item]);
-    console.log("Setting: " + item);
+    // console.log("Setting: " + item);
   }
 
   for (const item in modules) {
     modules[item] = setSettingDefault(extensionAPI, item, false);
-    console.log("Module: " + "css-" + item);
+    // console.log("Module: " + "css-" + item);
   }
 
   changeSettings("css-theme");

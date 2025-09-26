@@ -48,7 +48,7 @@ export {
  * Theme discovery metadata
  */
 export const themeDiscoveryInfo = {
-  discoveredAt: '2025-09-26T17:15:47.754Z',
+  discoveredAt: '2025-09-26T21:56:09.419Z',
   themeCount: 6,
   themes: [
     { name: 'apple', importName: 'appleConfig' },
