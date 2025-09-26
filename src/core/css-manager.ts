@@ -42,7 +42,18 @@ export class CSSManager {
     // - css['fonts']
     // - css['colors']
     // - All theme variations (quattro-common, quattro-dark, quattro-light, etc.)
-    
+
+    // Sync CSS registry with theme registry for backward compatibility
+    this.syncWithThemeRegistry();
+  }
+
+  /**
+   * Sync CSS registry with theme registry for modular theme system integration
+   */
+  private syncWithThemeRegistry(): void {
+    console.log("Syncing CSS Manager with Theme Registry...");
+    themeRegistry.setCSSRegistry(this.css);
+    console.log("CSS Manager synced with Theme Registry");
   }
 
   /**
