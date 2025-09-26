@@ -6,6 +6,15 @@ import { FontManager } from "./modules/font-manager";
 import { LinkManager } from "./modules/link-manager";
 import { AppearanceManager } from "./modules/appearance-manager";
 
+// Import theme registry and all theme configurations
+import { themeRegistry } from "./themes/theme-registry";
+import { config as quattroConfig } from "./themes/quattro/config";
+import { config as craftConfig } from "./themes/craft/config";
+import { config as thingsConfig } from "./themes/things/config";
+import { config as appleConfig } from "./themes/apple/config";
+import { config as bearConfig } from "./themes/bear/config";
+import { config as lesswrongConfig } from "./themes/lesswrong/config";
+
 // Manager instances - initialized in onload
 let settingsManager: SettingsManager;
 let cssManager: CSSManager;
@@ -22,6 +31,16 @@ function onload({ extensionAPI }: OnloadArgs) {
   extAPI = extensionAPI;
 
   console.log("Initializing Roam Studio");
+
+  // Initialize theme registry BEFORE creating managers
+  console.log("Registering theme configurations...");
+  themeRegistry.registerTheme(quattroConfig);
+  themeRegistry.registerTheme(craftConfig);
+  themeRegistry.registerTheme(thingsConfig);
+  themeRegistry.registerTheme(appleConfig);
+  themeRegistry.registerTheme(bearConfig);
+  themeRegistry.registerTheme(lesswrongConfig);
+  console.log("Theme registry initialized with", themeRegistry.getThemeNames().length, "themes:", themeRegistry.getThemeNames());
 
   // Initialize managers in proper dependency order
   settingsManager = new SettingsManager(extensionAPI);

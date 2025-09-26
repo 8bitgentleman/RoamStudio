@@ -1,4 +1,5 @@
 import { SettingsManager } from '../core/settings-manager';
+import { themeRegistry } from '../themes/theme-registry';
 
 /**
  * AppearanceManager handles all appearance-related styling functions extracted from build.ts
@@ -167,50 +168,20 @@ export class AppearanceManager {
       document.getElementById("roamstudio-css-tag").remove();
     }
 
-    switch (settings["css-theme"]) {
-      case "Quattro":
-        tagColor = "neutral";
-        tagBackground = "transparent";
-        tagColorLightness = 900;
-        tagBorderLightness = 400;
-        tagBackgroundLightness = 100;
-
-        tagColorLightnessDark = 700;
-        tagBorderLightnessDark = 500;
-        tagBackgroundLightnessDark = 100;
-
-        tagPadding = "0";
-        tagRadius = "0";
-        tagBorderStyle = "1px solid";
-        tagFontSize = "1rem";
-        break;
-
-      case "Craft":
-        tagColor = "gray";
-        tagBackground = "gray";
-        tagColorLightness = 600;
-        tagBackgroundLightness = 150;
-        tagColorLightnessDark = 550;
-        tagBackgroundLightnessDark = 250;
-        tagPadding = "2px 8px";
-        tagRadius = "15px";
-        tagBorderStyle = "none";
-        tagFontSize = "0.9rem";
-        break;
-
-      case "Things":
-        tagColor = "accGreen";
-        tagBackground = "accGreen";
-        tagColorLightness = 900;
-        tagBackgroundLightness = 700;
-        tagColorLightnessDark = 900;
-        tagBackgroundLightnessDark = 800;
-        tagPadding = "2px 8px";
-        tagRadius = "15";
-        tagBorderStyle = "none";
-        tagFontSize = "0.9rem";
-        break;
-    }
+    // Get tag configuration from theme registry
+    const tagConfig = themeRegistry.getTagConfig(settings["css-theme"]);
+    tagColor = tagConfig.color;
+    tagBackground = tagConfig.background;
+    tagColorLightness = tagConfig.colorLightness;
+    tagBackgroundLightness = tagConfig.backgroundLightness;
+    tagColorLightnessDark = 700; // Default for backward compatibility
+    tagBorderLightnessDark = 500; // Default for backward compatibility
+    tagBackgroundLightnessDark = 100; // Default for backward compatibility
+    tagPadding = tagConfig.padding;
+    tagRadius = tagConfig.radius;
+    tagBorderStyle = tagConfig.style;
+    tagFontSize = tagConfig.fontSize;
+    tagBorderLightness = 400; // Default for backward compatibility
 
     switch (settings["css-tag-color-lightness"]) {
       case "lightest":
@@ -384,47 +355,20 @@ export class AppearanceManager {
       document.getElementById("roamstudio-css-date").remove();
     }
 
-    switch (settings["css-theme"]) {
-      case "Quattro":
-        dateColor = "neutral";
-        dateBackground = "transparent";
-        dateColorLightness = 900;
-        dateBackgroundLightness = 100;
-        dateColorLightnessDark = 700;
-        dateColorBorderLightness = 400;
-        dateColorBorderLightnessDark = 500;
-        datePadding = "0";
-        dateRadius = "0";
-        dateBorderStyle = "1px solid";
-        dateFontSize = "1rem";
-        break;
-
-      case "Craft":
-        dateColor = "gray";
-        dateBackground = "gray";
-        dateColorLightness = 600;
-        dateBackgroundLightness = 150;
-        dateColorLightnessDark = 450;
-        dateBackgroundLightnessDark = 750;
-        datePadding = "2px 8px";
-        dateRadius = "15px";
-        dateBorderStyle = "none";
-        dateFontSize = "0.9rem";
-        break;
-
-      case "Things":
-        dateColor = "accGreen";
-        dateBackground = "accGreen";
-        dateColorLightness = 900;
-        dateBackgroundLightness = 300;
-        dateColorLightnessDark = 100;
-        dateBackgroundLightnessDark = 800;
-        datePadding = "2px 8px";
-        dateRadius = "15px";
-        dateBorderStyle = "none";
-        dateFontSize = "0.9rem";
-        break;
-    }
+    // Get date configuration from theme registry
+    const dateConfig = themeRegistry.getDateConfig(settings["css-theme"]);
+    dateColor = dateConfig.color;
+    dateBackground = dateConfig.background;
+    dateColorLightness = dateConfig.colorLightness;
+    dateBackgroundLightness = dateConfig.backgroundLightness;
+    dateColorLightnessDark = 700; // Default for backward compatibility
+    dateColorBorderLightness = 400; // Default for backward compatibility
+    dateColorBorderLightnessDark = 500; // Default for backward compatibility
+    dateBackgroundLightnessDark = 750; // Default for backward compatibility
+    datePadding = dateConfig.padding;
+    dateRadius = dateConfig.radius;
+    dateBorderStyle = dateConfig.style;
+    dateFontSize = dateConfig.fontSize;
 
     switch (settings["css-date-color-lightness"]) {
       case "lightest":

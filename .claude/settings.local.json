@@ -19,7 +19,8 @@
       "Bash(grep:*)",
       "Bash(npx tsc:*)",
       "mcp__mac-notifications__notification_send",
-      "Bash(node:*)"
+      "Bash(node:*)",
+      "Bash(ls:*)"
     ],
     "deny": [],
     "ask": []

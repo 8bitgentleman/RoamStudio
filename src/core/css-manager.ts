@@ -11,6 +11,7 @@
  */
 
 import { SettingsManager } from './settings-manager';
+import { themeRegistry } from '../themes/theme-registry';
 
 export class CSSManager {
   private css: { [key: string]: string } = {};

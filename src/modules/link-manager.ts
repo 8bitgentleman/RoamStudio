@@ -1,4 +1,5 @@
 import { SettingsManager } from '../core/settings-manager';
+import { themeRegistry } from '../themes/theme-registry';
 
 /**
  * LinkManager handles all link-related styling functions extracted from build.ts
@@ -84,32 +85,14 @@ export class LinkManager {
       document.getElementById("roamstudio-css-page-link-color").remove();
     }
 
-    switch (settings["css-theme"]) {
-      case "Quattro":
-        pageLinkColor = "neutral";
-        pageLinkColorLightness = 900;
-        pageLinkColorLightnessDark = 700;     // remember to invert this
-        pageLinkBorderStyle = "1px solid ";
-        pageLinkBorderLightness = 400;
-        pageLinkBorderLightnessDark = 500;
-        break;
-
-      case "Craft":
-        pageLinkColor = "gray";
-        pageLinkColorLightness = 900;
-        pageLinkBorderStyle = "3px solid ";
-        pageLinkBorderLightness = 300;
-        pageLinkBorderLightnessDark = 700;
-        break;
-
-      case "Things":
-        pageLinkColor = "accent";
-        pageLinkColorLightness = 500;
-        pageLinkBorderStyle = "0px solid ";
-        pageLinkBorderLightness = 900;
-        pageLinkBorderLightnessDark = 100;
-        break;
-    }
+    // Get page link configuration from theme registry
+    const pageLinkConfig = themeRegistry.getPageLinkConfig(settings["css-theme"]);
+    pageLinkColor = pageLinkConfig.color;
+    pageLinkColorLightness = pageLinkConfig.colorLightness;
+    pageLinkColorLightnessDark = 700; // Default for backward compatibility
+    pageLinkBorderStyle = pageLinkConfig.borderStyle + " ";
+    pageLinkBorderLightness = 400; // Default for backward compatibility
+    pageLinkBorderLightnessDark = 500; // Default for backward compatibility
 
     if (settings["css-page-link-color"] != "Theme Default") {
       pageLinkColor = settings["css-page-link-color"];
@@ -220,32 +203,14 @@ export class LinkManager {
       document.getElementById("roamstudio-css-external-link-color").remove();
     }
 
-    switch (settings["css-theme"]) {
-      case "Quattro":
-        externalLinkColor = "neutral";
-        externalLinkColorLightness = 900;
-        externalLinkColorLightnessDark = 700;
-        externalLinkBorderStyle = "1px solid ";
-        externalLinkBorderLightness = 400;
-        externalLinkBorderLightnessDark = 500;
-        break;
-
-      case "Craft":
-        externalLinkColor = "accent";
-        externalLinkColorLightness = 900;
-        externalLinkBorderStyle = "3px solid ";
-        externalLinkBorderLightness = 300;
-        externalLinkBorderLightnessDark = 700;
-        break;
-
-      case "Things":
-        externalLinkColor = "gray";
-        externalLinkColorLightness = 700;
-        externalLinkBorderStyle = "0px solid ";
-        externalLinkBorderLightness = 900;
-        externalLinkBorderLightnessDark = 100;
-        break;
-    }
+    // Get external link configuration from theme registry
+    const externalLinkConfig = themeRegistry.getExternalLinkConfig(settings["css-theme"]);
+    externalLinkColor = externalLinkConfig.color;
+    externalLinkColorLightness = externalLinkConfig.colorLightness;
+    externalLinkColorLightnessDark = 700; // Default for backward compatibility
+    externalLinkBorderStyle = externalLinkConfig.style + " ";
+    externalLinkBorderLightness = 400; // Default for backward compatibility
+    externalLinkBorderLightnessDark = 500; // Default for backward compatibility
 
     if (settings["css-external-link-color"] != "Theme Default") {
       externalLinkColor = settings["css-external-link-color"];
@@ -356,32 +321,14 @@ export class LinkManager {
       document.getElementById("roamstudio-css-reference-link-color").remove();
     }
 
-    switch (settings["css-theme"]) {
-      case "Quattro":
-        referenceLinkColor = "gray";
-        referenceLinkColorLightness = 900;
-        referenceLinkColorLightnessDark = 700;
-        referenceLinkBorderStyle = "1px solid ";
-        referenceLinkBorderLightness = 400;
-        referenceLinkBorderLightnessDark = 500;
-        break;
-
-      case "Craft":
-        referenceLinkColor = "accent";
-        referenceLinkColorLightness = 900;
-        referenceLinkBorderStyle = "3px solid ";
-        referenceLinkBorderLightness = 300;
-        referenceLinkBorderLightnessDark = 700;
-        break;
-
-      case "Things":
-        referenceLinkColor = "gray";
-        referenceLinkColorLightness = 700;
-        referenceLinkBorderStyle = "0px solid ";
-        referenceLinkBorderLightness = 900;
-        referenceLinkBorderLightnessDark = 100;
-        break;
-    }
+    // Get reference link configuration from theme registry
+    const referenceLinkConfig = themeRegistry.getReferenceLinkConfig(settings["css-theme"]);
+    referenceLinkColor = referenceLinkConfig.color;
+    referenceLinkColorLightness = referenceLinkConfig.colorLightness;
+    referenceLinkColorLightnessDark = 700; // Default for backward compatibility
+    referenceLinkBorderStyle = referenceLinkConfig.style + " ";
+    referenceLinkBorderLightness = 400; // Default for backward compatibility
+    referenceLinkBorderLightnessDark = 500; // Default for backward compatibility
 
     if (settings["css-reference-link-color"] != "Theme Default") {
       referenceLinkColor = settings["css-reference-link-color"];
@@ -492,30 +439,14 @@ export class LinkManager {
       document.getElementById("roamstudio-css-block-link-color").remove();
     }
 
-    switch (settings["css-theme"]) {
-      case "Quattro":
-        blockLinkColor = "neutral";
-        blockLinkColorLightness = 900;
-        blockLinkColorLightnessDark = 700;
-        blockLinkBorderStyle = "1px dotted ";
-        blockLinkBorderLightness = 400;
-        blockLinkBorderLightnessDark = 500;
-        break;
-
-      case "Craft":
-        blockLinkColor = "gray";
-        blockLinkColorLightness = 900;
-        blockLinkBorderStyle = "1px dotted ";
-        blockLinkBorderLightness = 300;
-        break;
-
-      case "Things":
-        blockLinkColor = "gray";
-        blockLinkColorLightness = 900;
-        blockLinkBorderStyle = "1px dotted ";
-        blockLinkBorderLightness = 300;
-        break;
-    }
+    // Get block link configuration from theme registry
+    const blockLinkConfig = themeRegistry.getBlockLinkConfig(settings["css-theme"]);
+    blockLinkColor = blockLinkConfig.color;
+    blockLinkColorLightness = blockLinkConfig.colorLightness;
+    blockLinkColorLightnessDark = 700; // Default for backward compatibility
+    blockLinkBorderStyle = blockLinkConfig.style + " ";
+    blockLinkBorderLightness = 400; // Default for backward compatibility
+    blockLinkBorderLightnessDark = 500; // Default for backward compatibility
 
     if (settings["css-block-link-color"] != "Theme Default") {
       blockLinkColor = settings["css-block-link-color"];

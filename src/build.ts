@@ -1,4 +1,5 @@
 import type { OnloadArgs } from "roamjs-components/types";
+import { themeRegistry } from "./themes/theme-registry";
 
 let settings: { [key: string]: any } = {
       "css-theme": "Quattro",
@@ -731,32 +732,14 @@ function changePageLink() {
     document.getElementById("roamstudio-css-page-link-color").remove();
   }
 
-  switch (settings["css-theme"]) {
-    case "Quattro":
-      pageLinkColor = "neutral";
-      pageLinkColorLightness = 900;
-      pageLinkColorLightnessDark = 700;     // remember to invert this
-      pageLinkBorderStyle = "1px solid ";
-      pageLinkBorderLightness = 400;
-      pageLinkBorderLightnessDark = 500;
-      break;
-
-    case "Craft":
-      pageLinkColor = "gray";
-      pageLinkColorLightness = 900;
-      pageLinkBorderStyle = "3px solid ";
-      pageLinkBorderLightness = 300;
-      pageLinkBorderLightnessDark = 700;
-      break;
-
-    case "Things":
-      pageLinkColor = "accent";
-      pageLinkColorLightness = 500;
-      pageLinkBorderStyle = "0px solid ";
-      pageLinkBorderLightness = 900;
-      pageLinkBorderLightnessDark = 100;
-      break;
-  }
+  // Get page link configuration from theme registry
+  const pageLinkConfig = themeRegistry.getPageLinkConfig(settings["css-theme"]);
+  pageLinkColor = pageLinkConfig.color;
+  pageLinkColorLightness = pageLinkConfig.colorLightness;
+  pageLinkColorLightnessDark = 700; // Default for backward compatibility
+  pageLinkBorderStyle = pageLinkConfig.borderStyle + " ";
+  pageLinkBorderLightness = 400; // Default for backward compatibility
+  pageLinkBorderLightnessDark = 500; // Default for backward compatibility
 
   if (settings["css-page-link-color"] != "Theme Default") {
     pageLinkColor = settings["css-page-link-color"];
@@ -863,32 +846,14 @@ function changeExternalLink() {
     document.getElementById("roamstudio-css-external-link-color").remove();
   }
 
-  switch (settings["css-theme"]) {
-    case "Quattro":
-      externalLinkColor = "neutral";
-      externalLinkColorLightness = 900;
-      externalLinkColorLightnessDark = 700;
-      externalLinkBorderStyle = "1px solid ";
-      externalLinkBorderLightness = 400;
-      externalLinkBorderLightnessDark = 500;
-      break;
-
-    case "Craft":
-      externalLinkColor = "accent";
-      externalLinkColorLightness = 900;
-      externalLinkBorderStyle = "3px solid ";
-      externalLinkBorderLightness = 300;
-      externalLinkBorderLightnessDark = 700;
-      break;
-
-    case "Things":
-      externalLinkColor = "gray";
-      externalLinkColorLightness = 700;
-      externalLinkBorderStyle = "0px solid ";
-      externalLinkBorderLightness = 900;
-      externalLinkBorderLightnessDark = 100;
-      break;
-  }
+  // Get external link configuration from theme registry
+  const externalLinkConfig = themeRegistry.getExternalLinkConfig(settings["css-theme"]);
+  externalLinkColor = externalLinkConfig.color;
+  externalLinkColorLightness = externalLinkConfig.colorLightness;
+  externalLinkColorLightnessDark = 700; // Default for backward compatibility
+  externalLinkBorderStyle = externalLinkConfig.style + " ";
+  externalLinkBorderLightness = 400; // Default for backward compatibility
+  externalLinkBorderLightnessDark = 500; // Default for backward compatibility
 
   if (settings["css-external-link-color"] != "Theme Default") {
     externalLinkColor = settings["css-external-link-color"];
@@ -995,32 +960,14 @@ function changeReferenceLink() {
     document.getElementById("roamstudio-css-reference-link-color").remove();
   }
 
-  switch (settings["css-theme"]) {
-    case "Quattro":
-      referenceLinkColor = "gray";
-      referenceLinkColorLightness = 900;
-      referenceLinkColorLightnessDark = 700;
-      referenceLinkBorderStyle = "1px solid ";
-      referenceLinkBorderLightness = 400;
-      referenceLinkBorderLightnessDark = 500;
-      break;
-
-    case "Craft":
-      referenceLinkColor = "accent";
-      referenceLinkColorLightness = 900;
-      referenceLinkBorderStyle = "3px solid ";
-      referenceLinkBorderLightness = 300;
-      referenceLinkBorderLightnessDark = 700;
-      break;
-
-    case "Things":
-      referenceLinkColor = "gray";
-      referenceLinkColorLightness = 700;
-      referenceLinkBorderStyle = "0px solid ";
-      referenceLinkBorderLightness = 900;
-      referenceLinkBorderLightnessDark = 100;
-      break;
-  }
+  // Get reference link configuration from theme registry
+  const referenceLinkConfig = themeRegistry.getReferenceLinkConfig(settings["css-theme"]);
+  referenceLinkColor = referenceLinkConfig.color;
+  referenceLinkColorLightness = referenceLinkConfig.colorLightness;
+  referenceLinkColorLightnessDark = 700; // Default for backward compatibility
+  referenceLinkBorderStyle = referenceLinkConfig.style + " ";
+  referenceLinkBorderLightness = 400; // Default for backward compatibility
+  referenceLinkBorderLightnessDark = 500; // Default for backward compatibility
 
   if (settings["css-reference-link-color"] != "Theme Default") {
     referenceLinkColor = settings["css-reference-link-color"];
@@ -1127,30 +1074,14 @@ function changeBlockLink() {
     document.getElementById("roamstudio-css-block-link-color").remove();
   }
 
-  switch (settings["css-theme"]) {
-    case "Quattro":
-      blockLinkColor = "neutral";
-      blockLinkColorLightness = 900;
-      blockLinkColorLightnessDark = 700;
-      blockLinkBorderStyle = "1px dotted ";
-      blockLinkBorderLightness = 400;
-      blockLinkBorderLightnessDark = 500;
-      break;
-
-    case "Craft":
-      blockLinkColor = "gray";
-      blockLinkColorLightness = 900;
-      blockLinkBorderStyle = "1px dotted ";
-      blockLinkBorderLightness = 300;
-      break;
-
-    case "Things":
-      blockLinkColor = "gray";
-      blockLinkColorLightness = 900;
-      blockLinkBorderStyle = "1px dotted ";
-      blockLinkBorderLightness = 300;
-      break;
-  }
+  // Get block link configuration from theme registry
+  const blockLinkConfig = themeRegistry.getBlockLinkConfig(settings["css-theme"]);
+  blockLinkColor = blockLinkConfig.color;
+  blockLinkColorLightness = blockLinkConfig.colorLightness;
+  blockLinkColorLightnessDark = 700; // Default for backward compatibility
+  blockLinkBorderStyle = blockLinkConfig.style + " ";
+  blockLinkBorderLightness = 400; // Default for backward compatibility
+  blockLinkBorderLightnessDark = 500; // Default for backward compatibility
 
   if (settings["css-block-link-color"] != "Theme Default") {
     blockLinkColor = settings["css-block-link-color"];
@@ -1265,50 +1196,20 @@ function changeTag() {
     document.getElementById("roamstudio-css-tag").remove();
   }
 
-  switch (settings["css-theme"]) {
-    case "Quattro":
-      tagColor = "neutral";
-      tagBackground = "transparent";
-      tagColorLightness = 900;
-      tagBorderLightness = 400;
-      tagBackgroundLightness = 100;
-
-      tagColorLightnessDark = 700;
-      tagBorderLightnessDark = 500;
-      tagBackgroundLightnessDark = 100;
-
-      tagPadding = "0";
-      tagRadius = "0";
-      tagBorderStyle = "1px solid";
-      tagFontSize = "1rem";
-      break;
-
-    case "Craft":
-      tagColor = "gray";
-      tagBackground = "gray";
-      tagColorLightness = 600;
-      tagBackgroundLightness = 150;
-      tagColorLightnessDark = 550;
-      tagBackgroundLightnessDark = 250;
-      tagPadding = "2px 8px";
-      tagRadius = "15px";
-      tagBorderStyle = "none";
-      tagFontSize = "0.9rem";
-      break;
-
-    case "Things":
-      tagColor = "accGreen";
-      tagBackground = "accGreen";
-      tagColorLightness = 900;
-      tagBackgroundLightness = 700;
-      tagColorLightnessDark = 900;
-      tagBackgroundLightnessDark = 800;
-      tagPadding = "2px 8px";
-      tagRadius = "15";
-      tagBorderStyle = "none";
-      tagFontSize = "0.9rem";
-      break;
-  }
+  // Get tag configuration from theme registry
+  const tagConfig = themeRegistry.getTagConfig(settings["css-theme"]);
+  tagColor = tagConfig.color;
+  tagBackground = tagConfig.background;
+  tagColorLightness = tagConfig.colorLightness;
+  tagBackgroundLightness = tagConfig.backgroundLightness;
+  tagColorLightnessDark = 700; // Default for backward compatibility
+  tagBorderLightnessDark = 500; // Default for backward compatibility
+  tagBackgroundLightnessDark = 100; // Default for backward compatibility
+  tagPadding = tagConfig.padding;
+  tagRadius = tagConfig.radius;
+  tagBorderStyle = tagConfig.style;
+  tagFontSize = tagConfig.fontSize;
+  tagBorderLightness = 400; // Default for backward compatibility
 
   switch (settings["css-tag-color-lightness"]) {
     case "lightest":
@@ -1478,47 +1379,20 @@ function changeDate() {
     document.getElementById("roamstudio-css-date").remove();
   }
 
-  switch (settings["css-theme"]) {
-    case "Quattro":
-      dateColor = "neutral";
-      dateBackground = "transparent";
-      dateColorLightness = 900;
-      dateBackgroundLightness = 100;
-      dateColorLightnessDark = 700;
-      dateColorBorderLightness = 400;
-      dateColorBorderLightnessDark = 500;
-      datePadding = "0";
-      dateRadius = "0";
-      dateBorderStyle = "1px solid";
-      dateFontSize = "1rem";
-      break;
-
-    case "Craft":
-      dateColor = "gray";
-      dateBackground = "gray";
-      dateColorLightness = 600;
-      dateBackgroundLightness = 150;
-      dateColorLightnessDark = 450;
-      dateBackgroundLightnessDark = 750;
-      datePadding = "2px 8px";
-      dateRadius = "15px";
-      dateBorderStyle = "none";
-      dateFontSize = "0.9rem";
-      break;
-
-    case "Things":
-      dateColor = "accGreen";
-      dateBackground = "accGreen";
-      dateColorLightness = 900;
-      dateBackgroundLightness = 300;
-      dateColorLightnessDark = 100;
-      dateBackgroundLightnessDark = 800;
-      datePadding = "2px 8px";
-      dateRadius = "15px";
-      dateBorderStyle = "none";
-      dateFontSize = "0.9rem";
-      break;
-  }
+  // Get date configuration from theme registry
+  const dateConfig = themeRegistry.getDateConfig(settings["css-theme"]);
+  dateColor = dateConfig.color;
+  dateBackground = dateConfig.background;
+  dateColorLightness = dateConfig.colorLightness;
+  dateBackgroundLightness = dateConfig.backgroundLightness;
+  dateColorLightnessDark = 700; // Default for backward compatibility
+  dateColorBorderLightness = 400; // Default for backward compatibility
+  dateColorBorderLightnessDark = 500; // Default for backward compatibility
+  dateBackgroundLightnessDark = 750; // Default for backward compatibility
+  datePadding = dateConfig.padding;
+  dateRadius = dateConfig.radius;
+  dateBorderStyle = dateConfig.style;
+  dateFontSize = dateConfig.fontSize;
 
   switch (settings["css-date-color-lightness"]) {
     case "lightest":
@@ -1903,7 +1777,7 @@ function onload({ extensionAPI }: OnloadArgs) {
         description: "Select your base theme",
         action: {
           type: "select",
-          items: ["Craft", "Quattro", "Things"],
+          items: themeRegistry.getThemeNames(),
           onChange: (evt) => {
             settings["css-theme"] = evt.toString();
             changeSettings("css-theme");

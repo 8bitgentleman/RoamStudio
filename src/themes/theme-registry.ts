@@ -8,6 +8,14 @@
 import { ThemeConfig, ThemeRegistry, ThemeRegistryEntry, CSSRegistry } from './theme-config.interface';
 import { BaseTheme, ThemeFactory } from './base-theme';
 
+// Import all theme configurations
+import { config as quattroConfig } from './quattro/config';
+import { config as craftConfig } from './craft/config';
+import { config as thingsConfig } from './things/config';
+import { config as appleConfig } from './apple/config';
+import { config as bearConfig } from './bear/config';
+import { config as lesswrongConfig } from './lesswrong/config';
+
 /**
  * Central theme registry for managing all available themes
  */
@@ -16,7 +24,22 @@ export class ThemeRegistryManager {
   private themes: ThemeRegistry = {};
   private cssRegistry: CSSRegistry = {};
 
-  private constructor() {}
+  private constructor() {
+    this.initializeThemes();
+  }
+
+  /**
+   * Initialize and register all theme configurations
+   */
+  private initializeThemes(): void {
+    // Register all theme configurations
+    this.registerTheme(quattroConfig);
+    this.registerTheme(craftConfig);
+    this.registerTheme(thingsConfig);
+    this.registerTheme(appleConfig);
+    this.registerTheme(bearConfig);
+    this.registerTheme(lesswrongConfig);
+  }
 
   /**
    * Get singleton instance
