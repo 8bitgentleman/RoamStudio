@@ -18,7 +18,8 @@
       "Read(//Users/mtvogel/Downloads/mods/_work/Roam Research Dev Docs/**)",
       "Bash(grep:*)",
       "Bash(npx tsc:*)",
-      "mcp__mac-notifications__notification_send"
+      "mcp__mac-notifications__notification_send",
+      "Bash(node:*)"
     ],
     "deny": [],
     "ask": []

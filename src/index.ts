@@ -2,11 +2,17 @@ import type { OnloadArgs } from "roamjs-components/types";
 import { SettingsManager } from "./core/settings-manager";
 import { CSSManager } from "./core/css-manager";
 import { UIManager } from "./core/ui-manager";
+import { FontManager } from "./modules/font-manager";
+import { LinkManager } from "./modules/link-manager";
+import { AppearanceManager } from "./modules/appearance-manager";
 
 // Manager instances - initialized in onload
 let settingsManager: SettingsManager;
 let cssManager: CSSManager;
 let uiManager: UIManager;
+let fontManager: FontManager;
+let linkManager: LinkManager;
+let appearanceManager: AppearanceManager;
 let extAPI: OnloadArgs["extensionAPI"];
 
 /**
@@ -21,6 +27,11 @@ function onload({ extensionAPI }: OnloadArgs) {
   settingsManager = new SettingsManager(extensionAPI);
   cssManager = new CSSManager(settingsManager);
   uiManager = UIManager.create(settingsManager, cssManager);
+
+  // Initialize feature modules
+  fontManager = new FontManager(settingsManager);
+  linkManager = new LinkManager(settingsManager);
+  appearanceManager = new AppearanceManager(settingsManager);
 
   // Initialize CSS themes first
   cssManager.initCSSThemes();
@@ -66,16 +77,103 @@ function onunload() {
  * @param setting - The setting key to change
  */
 function changeSettings(setting: string) {
-  if (cssManager && settingsManager) {
-    if (setting === "css-theme") {
-      cssManager.changeTheme();
-    } else if (setting.startsWith("css-") && settingsManager.getAllModules()[setting.replace("css-", "") as keyof typeof settingsManager.modules]) {
-      cssManager.changeModule(setting.replace("css-", ""));
-    } else {
-      // Handle other setting changes
-      cssManager.changeTheme(); // Refresh theme with new settings
-    }
+  if (!cssManager || !settingsManager || !fontManager || !linkManager || !appearanceManager) {
+    return;
   }
+
+  console.log("Changing setting:", setting);
+
+  // Theme changes - refresh everything
+  if (setting === "css-theme") {
+    cssManager.changeTheme();
+    return;
+  }
+
+  // Module changes
+  if (setting.startsWith("css-") && settingsManager.getAllModules()[setting.replace("css-", "") as keyof typeof settingsManager.modules]) {
+    cssManager.changeModule(setting.replace("css-", ""));
+    return;
+  }
+
+  // Font-related settings
+  if (setting === "css-font-family" || setting === "css-font-size" || setting === "css-line-spacing" ||
+      setting === "css-mobile-font-size" || setting === "css-heading-font-family" ||
+      setting.startsWith("css-heading-") && setting.endsWith("-size") ||
+      setting === "css-heading-spacing" || setting === "css-code-font-family" || setting === "css-code-font-size") {
+    // Route to appropriate font function
+    switch (setting) {
+      case "css-font-family":
+        fontManager.changeFontFamily();
+        break;
+      case "css-font-size":
+        fontManager.changeFontSize();
+        break;
+      case "css-line-spacing":
+        fontManager.changeLineSpacing();
+        break;
+      case "css-mobile-font-size":
+        fontManager.changeMobileFontSize();
+        break;
+      case "css-heading-font-family":
+        fontManager.changeHeadingFontFamily();
+        break;
+      case "css-heading-spacing":
+        fontManager.changeHeadingSpacing();
+        break;
+      case "css-code-font-family":
+        fontManager.changeCodeFontFamily();
+        break;
+      case "css-code-font-size":
+        fontManager.changeCodeFontSize();
+        break;
+      default:
+        // Handle heading size changes
+        if (setting.startsWith("css-heading-") && setting.endsWith("-size")) {
+          const heading = setting.replace("css-heading-", "").replace("-size", "");
+          fontManager.changeHeadingFontSize(heading);
+        }
+        break;
+    }
+    return;
+  }
+
+  // Link-related settings
+  if (setting.includes("-link-") || setting.includes("-page-link") || setting.includes("-external-link") ||
+      setting.includes("-reference-link") || setting.includes("-block-link")) {
+    if (setting.includes("page-link")) {
+      linkManager.changePageLink();
+    } else if (setting.includes("external-link")) {
+      linkManager.changeExternalLink();
+    } else if (setting.includes("reference-link")) {
+      linkManager.changeReferenceLink();
+    } else if (setting.includes("block-link")) {
+      linkManager.changeBlockLink();
+    }
+    return;
+  }
+
+  // Appearance-related settings (headings, tags, dates)
+  if (setting.includes("-heading-") && setting.includes("-color") ||
+      setting.includes("-tag") || setting.includes("-date")) {
+    if (setting.includes("heading-") && setting.includes("-color")) {
+      // Extract heading level from setting name (e.g., "css-heading-level1-color" -> "h1")
+      const match = setting.match(/css-heading-(level[1-6])-color/);
+      if (match) {
+        const heading = match[1].replace('level', 'h');
+        appearanceManager.changeHeadingFontColor(heading);
+      }
+    } else if (setting.includes("tag") && !setting.includes("date")) {
+      appearanceManager.changeTag();
+    } else if (setting.includes("date-icon")) {
+      appearanceManager.changeDateIcon();
+    } else if (setting.includes("date")) {
+      appearanceManager.changeDate();
+    }
+    return;
+  }
+
+  // Fallback - refresh theme for any other changes
+  cssManager.changeTheme();
 }
 
 /**
@@ -161,6 +259,111 @@ function loadColors() {
   }
 }
 
+// Font management backward compatibility functions
+function changeFontFamily() {
+  if (fontManager) {
+    fontManager.changeFontFamily();
+  }
+}
+
+function changeFontSize() {
+  if (fontManager) {
+    fontManager.changeFontSize();
+  }
+}
+
+function changeLineSpacing() {
+  if (fontManager) {
+    fontManager.changeLineSpacing();
+  }
+}
+
+function changeMobileFontSize() {
+  if (fontManager) {
+    fontManager.changeMobileFontSize();
+  }
+}
+
+function changeHeadingFontFamily() {
+  if (fontManager) {
+    fontManager.changeHeadingFontFamily();
+  }
+}
+
+function changeHeadingFontSize(heading: string) {
+  if (fontManager) {
+    fontManager.changeHeadingFontSize(heading);
+  }
+}
+
+function changeHeadingSpacing() {
+  if (fontManager) {
+    fontManager.changeHeadingSpacing();
+  }
+}
+
+function changeCodeFontFamily() {
+  if (fontManager) {
+    fontManager.changeCodeFontFamily();
+  }
+}
+
+function changeCodeFontSize() {
+  if (fontManager) {
+    fontManager.changeCodeFontSize();
+  }
+}
+
+// Link management backward compatibility functions
+function changePageLink() {
+  if (linkManager) {
+    linkManager.changePageLink();
+  }
+}
+
+function changeExternalLink() {
+  if (linkManager) {
+    linkManager.changeExternalLink();
+  }
+}
+
+function changeReferenceLink() {
+  if (linkManager) {
+    linkManager.changeReferenceLink();
+  }
+}
+
+function changeBlockLink() {
+  if (linkManager) {
+    linkManager.changeBlockLink();
+  }
+}
+
+// Appearance management backward compatibility functions
+function changeHeadingFontColor(heading: string) {
+  if (appearanceManager) {
+    appearanceManager.changeHeadingFontColor(heading);
+  }
+}
+
+function changeTag() {
+  if (appearanceManager) {
+    appearanceManager.changeTag();
+  }
+}
+
+function changeDate() {
+  if (appearanceManager) {
+    appearanceManager.changeDate();
+  }
+}
+
+function changeDateIcon() {
+  if (appearanceManager) {
+    appearanceManager.changeDateIcon();
+  }
+}
+
 // Export compatibility functions for external use
 export {
   changeSettings,
@@ -171,13 +374,36 @@ export {
   loadSystem,
   loadFixes,
   loadFonts,
-  loadColors
+  loadColors,
+  // Font functions
+  changeFontFamily,
+  changeFontSize,
+  changeLineSpacing,
+  changeMobileFontSize,
+  changeHeadingFontFamily,
+  changeHeadingFontSize,
+  changeHeadingSpacing,
+  changeCodeFontFamily,
+  changeCodeFontSize,
+  // Link functions
+  changePageLink,
+  changeExternalLink,
+  changeReferenceLink,
+  changeBlockLink,
+  // Appearance functions
+  changeHeadingFontColor,
+  changeTag,
+  changeDate,
+  changeDateIcon
 };
 
 // Export manager instances for advanced usage (optional)
 export const getSettingsManager = () => settingsManager;
 export const getCSSManager = () => cssManager;
 export const getUIManager = () => uiManager;
+export const getFontManager = () => fontManager;
+export const getLinkManager = () => linkManager;
+export const getAppearanceManager = () => appearanceManager;
 
 // Main export for Roam
 export default {
