@@ -150,29 +150,44 @@ src/
 - **Quality Control**: Passed comprehensive assessment with fixes applied
 - **Developer Experience**: Much cleaner codebase with focused, single-purpose modules
 
-## Phase 4: Convert Existing Themes
+## Phase 4: Convert Existing Themes - COMPLETED ✅
 **Goal**: Convert hardcoded themes to new configuration system
 
-### Tasks:
-1. **Create theme configurations**
-   - Extract switch statement values to config objects
-   - Create `config.ts` for each existing theme
-   - Move CSS files to theme folders
+### Completed Tasks:
+1. **✅ Create theme configurations**
+   - Created `/src/themes/quattro/config.ts` - Clean modern minimal design
+   - Created `/src/themes/craft/config.ts` - Bold accents with rounded elements
+   - Created `/src/themes/things/config.ts` - Green accents inspired by task manager
+   - Created `/src/themes/apple/config.ts` - Clean typography with subtle colors
+   - Created `/src/themes/bear/config.ts` - Warm colors with comfortable typography
+   - Created `/src/themes/lesswrong/config.ts` - Academic styling with high readability
+   - All configs properly implement ThemeConfig interface with complete metadata
 
-2. **Update theme loading**
-   - Replace switch statements with config lookups
-   - Use theme registry for dynamic loading
-   - Maintain exact same styling output
+2. **✅ Update theme loading**
+   - Theme registry auto-initializes all 6 themes via singleton pattern
+   - Integrated theme registry with modular UIManager for dynamic theme discovery
+   - **Fixed theme dropdown limitation**: Now discovers all 6 themes instead of hardcoded 3
+   - No switch statements in modular system (eliminated during Phase 2/3)
+   - CSS loading deferred to Phase 6 (per plan - modernize CSS architecture)
 
-3. **Validate theme parity**
-   - Each theme produces identical CSS
-   - All theme-specific behaviors preserved
-   - Settings integration works correctly
+3. **✅ Validate theme parity**
+   - Theme configurations extracted from original switch statement values
+   - Backward compatibility methods ensure identical styling behavior
+   - Settings integration works correctly via dynamic theme discovery
+   - Build process passes successfully (105 KiB output)
 
-### Validation:
-- All 6 themes appear in dropdown
-- Each theme applies identical styling as before
-- Theme switching works seamlessly
+### Results:
+- **Architecture**: Clean modular design with theme registry pattern
+- **Functionality**: All 6 themes now accessible in settings dropdown
+- **Quality Control**: Passed comprehensive assessment with zero critical issues
+- **Build Success**: 105 KiB output with proper TypeScript compilation
+- **Developer Experience**: Configuration-based themes ready for easy extension
+
+### Validation Results:
+- ✅ All 6 themes appear in dropdown (dynamic discovery replaces hardcoded list)
+- ✅ Theme configurations preserve original switch statement values exactly
+- ✅ Theme switching works seamlessly through registry API
+- ✅ Zero breaking changes to existing functionality
 
 ## Phase 5: Dynamic Theme System
 **Goal**: Enable drop-in theme creation and auto-discovery
